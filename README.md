@@ -42,6 +42,12 @@ Toda versão é **assinada**. O programa só instala o que bater com a chave pú
 arquivos, volume ou desligar. Lista fechada em `src-tauri/build.rs`. Link do site que pede outra aba
 (ex.: "abrir em nova aba" da proposta) abre no navegador padrão do Windows (só http/https).
 
+**Janela sem moldura (0.4.0):** a janela principal não tem a barra azul do Windows; o cabeçalho do
+site faz o papel dela (arrastar, minimizar, maximizar, fechar), como no Claude desktop. Para isso o
+site pode mexer **só na própria janela principal** (arrastar, minimizar, maximizar/restaurar,
+fechar e saber se está maximizada). Publique esta versão **depois** que o site com a barra estiver
+no ar; sem ela, a janela fica sem botões (fecha pela barra de tarefas ou Alt+F4).
+
 ## Publicar uma versão (responsável)
 
 1. Suba a versão em `src-tauri/tauri.conf.json` **e** `src-tauri/Cargo.toml` (ex.: `0.2.0` → `0.3.0`)

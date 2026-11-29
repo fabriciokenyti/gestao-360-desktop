@@ -150,7 +150,7 @@ fn liberar_site(app: &AppHandle, base: &Url) {
     let origem = base.origin().ascii_serialization();
     let id = format!("site-{}", base.host_str().unwrap_or("gestao360").replace('.', "-"));
     let resultado = app.add_capability(
-        CapabilityBuilder::new(id)
+        CapabilityBuilder::new(id.clone())
             .remote(format!("{origem}/*"))
             .window(ENTALHO)
             .window(PRINCIPAL)
@@ -164,6 +164,24 @@ fn liberar_site(app: &AppHandle, base: &Url) {
     if let Err(e) = resultado {
         // já liberado nesta execução (trocou e voltou ao mesmo endereço): segue
         eprintln!("[casca] capability: {e}");
+    }
+
+    // 0.4.0: a principal não tem a moldura do Windows (a barra azul); quem desenha a
+    // barra é o próprio site. Ele só pode MEXER NA PRÓPRIA JANELA: arrastar,
+    // minimizar, maximizar/restaurar, fechar e saber se está maximizada. Só na principal.
+    let resultado = app.add_capability(
+        CapabilityBuilder::new(format!("{id}-janela"))
+            .remote(format!("{origem}/*"))
+            .window(PRINCIPAL)
+            .permission("core:window:allow-start-dragging")
+            .permission("core:window:allow-internal-toggle-maximize")
+            .permission("core:window:allow-minimize")
+            .permission("core:window:allow-toggle-maximize")
+            .permission("core:window:allow-close")
+            .permission("core:window:allow-is-maximized"),
+    );
+    if let Err(e) = resultado {
+        eprintln!("[casca] capability janela: {e}");
     }
 }
 
@@ -360,6 +378,13 @@ fn construir_principal(app: &AppHandle, url: Url) -> tauri::Result<()> {
         .title("Gestão 360")
         .inner_size(1280.0, 800.0)
         .min_inner_size(400.0, 500.0)
+        // 0.4.0 (29/11): sem a moldura do Windows (a barra azul), como o Claude desktop.
+        // A sombra mantém a borda, os cantos arredondados e o redimensionar pelas pontas.
+        // A marca avisa o site (lib/desktop.ts → semMoldura): o cabeçalho dele arrasta a
+        // janela e mostra minimizar, maximizar e fechar. Roda antes de cada página.
+        .decorations(false)
+        .shadow(true)
+        .initialization_script("window.__G360_SEM_MOLDURA__ = true;")
         // Link que pede outra aba/janela (target=_blank, window.open), como o "abrir em
         // nova aba" e o "Ver prévia" da proposta: abre no navegador padrão do Windows.
         // Só http/https; a casca nunca cria janela para o site.
